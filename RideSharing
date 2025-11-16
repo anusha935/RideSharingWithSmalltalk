@@ -1,0 +1,146 @@
+"==========================
+      BASE RIDE CLASS
+=========================="
+
+Object subclass: #Ride
+    instanceVariableNames: 'rideID pickupLocation dropoffLocation distance'
+    classVariableNames: ''
+    poolDictionaries: ''
+    category: 'RideShare'.
+
+
+Ride >> initializeID: id pickup: pick drop: drop distance: dist
+    rideID := id.
+    pickupLocation := pick.
+    dropoffLocation := drop.
+    distance := dist.
+
+Ride >> fare
+    self subclassResponsibility.
+
+Ride >> rideDetails
+    Transcript show: '--- Ride Details ---'; cr.
+    Transcript show: 'Ride ID: ', rideID printString; cr.
+    Transcript show: 'From: ', pickupLocation; cr.
+    Transcript show: 'To: ', dropoffLocation; cr.
+    Transcript show: 'Distance: ', distance printString, ' miles'; cr.
+
+"==========================
+    STANDARD RIDE CLASS
+=========================="
+
+Ride subclass: #StandardRide
+    instanceVariableNames: ''
+    classVariableNames: ''
+    poolDictionaries: ''
+    category: 'RideShare'.
+
+
+StandardRide >> fare
+    ^ distance * 2.0.
+
+StandardRide >> rideDetails
+    Transcript show: '--- Standard Ride ---'; cr.
+    super rideDetails.
+    Transcript show: 'Fare: $', self fare printString; cr; cr.
+
+"==========================
+    PREMIUM RIDE CLASS
+=========================="
+
+Ride subclass: #PremiumRide
+    instanceVariableNames: ''
+    classVariableNames: ''
+    poolDictionaries: ''
+    category: 'RideShare'.
+
+
+PremiumRide >> fare
+    ^ distance * 4.5.
+
+PremiumRide >> rideDetails
+    Transcript show: '--- Premium Ride ---'; cr.
+    super rideDetails.
+    Transcript show: 'Fare: $', self fare printString; cr; cr.
+
+"==========================
+         DRIVER CLASS
+=========================="
+
+Object subclass: #Driver
+    instanceVariableNames: 'driverID name rating assignedRides'
+    classVariableNames: ''
+    poolDictionaries: ''
+    category: 'RideShare'.
+
+
+Driver >> initializeID: id name: nm rating: rt
+    driverID := id.
+    name := nm.
+    rating := rt.
+    assignedRides := OrderedCollection new.
+
+Driver >> addRide: ride
+    assignedRides add: ride.
+
+Driver >> info
+    Transcript show: '=== Driver Info ==='; cr.
+    Transcript show: 'Driver ID: ', driverID printString; cr.
+    Transcript show: 'Name: ', name; cr.
+    Transcript show: 'Rating: ', rating printString; cr.
+    Transcript show: 'Completed Rides: ', assignedRides size printString; cr; cr.
+
+"==========================
+         RIDER CLASS
+=========================="
+
+Object subclass: #Rider
+    instanceVariableNames: 'riderID name requestedRides'
+    classVariableNames: ''
+    poolDictionaries: ''
+    category: 'RideShare'.
+
+
+Rider >> initializeID: id name: nm
+    riderID := id.
+    name := nm.
+    requestedRides := OrderedCollection new.
+
+Rider >> requestRide: ride
+    requestedRides add: ride.
+
+Rider >> viewRides
+    Transcript show: '=== Rider Ride History ==='; cr.
+    requestedRides do: [:r | r rideDetails].
+
+"==========================
+           MAIN
+=========================="
+
+| r1 r2 rideList driver rider |
+
+r1 := StandardRide new.
+r1 initializeID: 101 pickup: 'Home' drop: 'Mall' distance: 5.2.
+
+r2 := PremiumRide new.
+r2 initializeID: 102 pickup: 'Airport' drop: 'Hotel' distance: 12.5.
+
+rideList := { r1 . r2 }.
+
+driver := Driver new.
+driver initializeID: 1 name: 'John Doe' rating: 4.9.
+
+rider := Rider new.
+rider initializeID: 1001 name: 'Sandra'.
+
+driver addRide: r1.
+driver addRide: r2.
+
+rider requestRide: r1.
+rider requestRide: r2.
+
+Transcript show: '=== POLYMORPHIC RIDE LIST ==='; cr.
+rideList do: [:r | r rideDetails].
+
+driver info.
+rider viewRides.
